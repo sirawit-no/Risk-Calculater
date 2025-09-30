@@ -1,24 +1,23 @@
 import streamlit as st
 
+st.set_page_config(page_title="Risk & Position Size Calculator", page_icon="📊")
+
 st.title("📊 Position Size & Risk Calculator")
 
 # ===== Input Section =====
-balance = st.number_input("💰 Portfolio Balance (USDT)", value=10000.0, step=100.0)
-risk = st.number_input("⚠️ Risk of Ruin (%)", value=2.0, step=0.5)
-stoploss = st.number_input("📉 Stop-loss (%)", value=3.0, step=0.5)
-leverage = st.number_input("📈 Leverage (X)", value=10.0, step=1.0)
+balance = st.number_input("💰 Portfolio Balance (USDT)", value=300.0, step=50.0)
+risk = st.number_input("⚠️ Risk of Ruin (%)", value=2.0, step=1.0)
+stoploss = st.number_input("📉 Stop-loss (%)", value=0.5, step=0.25)
+leverage = st.number_input("📈 Leverage (X)", value=100.0, step=5.0)
 
 # ===== Calculation Section =====
-# จำนวนครั้งที่เหลือ (Risk of ruin แบ่งพอร์ตเป็นกี่ส่วน)
 if risk > 0:
     trades_left = int(100 / risk - 1)
 else:
     trades_left = 0
 
-# เงินที่ยอมเสี่ยงต่อการเทรด (ไม่รวม leverage)
 risk_capital = balance * (risk / 100)
 
-# Position Size (ใช้ leverage)
 if stoploss > 0 and leverage > 0:
     position_size = (risk_capital / (stoploss / 100))
     margin_used = position_size / leverage
@@ -31,9 +30,10 @@ else:
     new_balance = balance
 
 # ===== Output Section =====
-st.subheader("📌 Result")
-#st.write(f"✅ Position Size: **{position_size:,.2f} USDT**")
+st.subheader("📌 Results")
 st.write(f"✅ Cost: **{margin_used:,.2f} USDT**")
 st.write(f"✅ Loss if Stop-loss hit: **{loss_if_sl:,.2f} USDT**")
 st.write(f"✅ Balance after SL: **{new_balance:,.2f} USDT**")
 st.write(f"✅ Trades Left: **{trades_left} Times**")
+
+#st.info("💡 ปรับค่า Input ด้านบน ระบบจะแสดงผลลัพธ์ทันที")
